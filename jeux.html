@@ -74,9 +74,11 @@ body.touch.play-f #padF,body.touch.play-k #padK{display:flex}
 </div>
 
 <style>
-.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(22,13,43,.84);z-index:5;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));text-align:center;overflow-y:auto;touch-action:pan-y}
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px;background:rgba(22,13,43,.84);z-index:5;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));text-align:center;overflow-y:auto;touch-action:pan-y}
 .ov.show{display:flex}
 .ov>*{flex:none}
+.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
+#hub>:first-child{margin-top:0}
 #hub{background:linear-gradient(rgba(22,13,43,.9),rgba(22,13,43,.55) 60%,rgba(22,13,43,.2));justify-content:flex-start;padding-top:calc(5vh + env(safe-area-inset-top))}
 h1{font-size:clamp(52px,12vw,112px);color:var(--yel);text-shadow:4px 4px 0 var(--acc),9px 9px 0 #000}
 h2{font-size:clamp(34px,7.5vw,60px);color:var(--yel);text-shadow:3px 3px 0 var(--acc),6px 6px 0 #000}
@@ -194,7 +196,8 @@ function face(c,x,y,o){
  const skD=shade(o.skin,0.85);
  c.fillStyle=o.skin;rr(c,x-7,y+12,12,13,3);ell(c,x+1,y,17,19);
  c.fillStyle=skD;ell(c,x-8,y+1,4,5.5);
- if(o.hoop){c.strokeStyle='#d8dde3';c.lineWidth=1.8;c.beginPath();c.arc(x-8,y+12,5.5,0,Math.PI*2);c.stroke()}
+ if(o.hoop){c.strokeStyle=o.hoopCol||'#d8dde3';c.lineWidth=1.8;c.beginPath();c.arc(x-8,y+12,5.5,0,Math.PI*2);c.stroke()}
+ if(o.disc){c.fillStyle='#d8b040';circ(c,x-8,y+11,3.6)}
  if(o.cheek){c.fillStyle=o.cheek;ell(c,x+9,y+5,5,3)}
  if(o.freckles){c.fillStyle='rgba(150,80,50,.45)';[[6,2],[9,0],[12,3],[8,5],[14,1]].forEach(([a,b])=>circ(c,x+a,y+b,0.8))}
  if(o.beardA){c.globalAlpha=o.beardA;c.fillStyle=o.beard;const bl=o.bl||19;c.beginPath();c.moveTo(x-9,y-2);c.quadraticCurveTo(x-9,y+bl,x+4,y+bl);c.quadraticCurveTo(x+18,y+bl-2,x+17,y+5);c.quadraticCurveTo(x+9,y+7,x+4,y+5);c.quadraticCurveTo(x-3,y+6,x-6,y-2);c.closePath();c.fill();
@@ -208,7 +211,7 @@ function face(c,x,y,o){
  c.strokeStyle=o.brow||o.hair.col;c.lineWidth=o.fem?2:2.6;c.lineCap='round';c.beginPath();c.moveTo(x-2,y-8.5);c.lineTo(x+5,y-9.5);c.moveTo(x+9,y-9.5);c.lineTo(x+16,y-8.5);c.stroke();
  c.fillStyle=skD;c.beginPath();c.moveTo(x+15,y-3);c.lineTo(x+20.5,y+4);c.lineTo(x+15,y+5);c.closePath();c.fill();
  if(o.ring){c.strokeStyle='#d8dde3';c.lineWidth=1.5;c.beginPath();c.arc(x+17.5,y+5,2.4,0.2,Math.PI*1.3);c.stroke()}
- if(o.glasses){c.strokeStyle=o.glasses;c.lineWidth=o.round?1.6:2.3;c.beginPath();if(o.round){c.arc(x+2,y-3,5,0,Math.PI*2);c.moveTo(x+17,y-3);c.arc(x+12.5,y-3,4.5,0,Math.PI*2)}else{c.rect(x-2.5,y-7.5,9,7.5);c.rect(x+8.5,y-7.5,9,7.5)}c.moveTo(x+7,y-4);c.lineTo(x+8,y-4);c.moveTo(x-3,y-4);c.lineTo(x-9,y-3);c.stroke()}
+ if(o.glasses){c.strokeStyle=o.glasses;c.lineWidth=o.gw||(o.round?1.6:2.3);c.beginPath();if(o.round){c.arc(x+2,y-3,5,0,Math.PI*2);c.moveTo(x+17,y-3);c.arc(x+12.5,y-3,4.5,0,Math.PI*2)}else if(o.big){c.rect(x-3.5,y-9,10.5,10);c.rect(x+8,y-9,10.5,10)}else{c.rect(x-2.5,y-7.5,9,7.5);c.rect(x+8.5,y-7.5,9,7.5)}c.moveTo(x+7,y-4);c.lineTo(x+8,y-4);c.moveTo(x-3,y-4);c.lineTo(x-9,y-3);c.stroke()}
  hairSide(c,x,y,o);
 }
 function hairSide(c,x,y,o){const h=o.hair;c.fillStyle=h.col;
@@ -252,7 +255,7 @@ function torsoDraw(c,P,o){
   if(t.dots){c.save();c.clip();for(let i=0;i<90;i++){c.fillStyle=t.dots[i%t.dots.length];ell(c,hx-30+((i*37)%62),sh+((i*53)%(hip+42-sh)),1.6,3.4)}c.restore()}
   c.fillStyle=o.skin;poly(c,[[sx-1,sh-2],[sx+13,sh-2],[sx+6,sh+20]]);c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=2;c.beginPath();c.moveTo(hx-12,hip-6);c.lineTo(hx+12,hip-6);c.stroke();
   if(t.buttons){c.fillStyle=shade(t.col,0.7);for(let i=0;i<6;i++)circ(c,lerp(sx+6,hx+4,i/5),lerp(sh+22,hip+36,i/5),1.6)}}
- else if(t.type==='oneshoulder'){c.fillStyle=t.col;poly(c,[[sx-w,sh-2],[sx+2,sh-4],[sx+w,sh+12],[hx+w-1,hip+4],[hx-w+1,hip+4]]);c.strokeStyle=shade(t.col,0.75);c.lineWidth=2;c.beginPath();c.moveTo(sx-w,sh);c.quadraticCurveTo(sx,sh+8,sx+w,sh+14);c.stroke();c.fillStyle='#3a6ab0';rr(c,hx-w,hip+2,w*2,7,3)}
+ else if(t.type==='oneshoulder'){c.fillStyle=t.col;poly(c,[[sx-w,sh-2],[sx+2,sh-4],[sx+w,sh+12],[hx+w-1,hip+4],[hx-w+1,hip+4]]);c.strokeStyle=shade(t.col,0.75);c.lineWidth=2;c.beginPath();c.moveTo(sx-w,sh);c.quadraticCurveTo(sx,sh+8,sx+w,sh+14);c.stroke();c.fillStyle='#3a6ab0';rr(c,hx-w,hip+2,w*2,7,3);c.fillStyle='#9ec0ec';for(let i=0;i<5;i++)circ(c,hx-w+4+i*(w*2-8)/4,hip+5.5,1.5)}
  if(wd>1.2){c.fillStyle=t.type==='tee'?t.col:t.col;ell(c,hx+12,(sh+hip)/2+14,16,22);c.strokeStyle=shade(t.col,0.85);c.lineWidth=1.5;c.beginPath();c.ellipse(hx+12,(sh+hip)/2+14,16,22,0,-1.2,1.2);c.stroke()}
 }
 function shirt(c,P,col,line,skin,w){const t=P.sh,h=P.hip;
@@ -291,9 +294,9 @@ function handItem(c,k,x,y){
 
 /* ================= characters & dances ================= */
 const CH=[
- {id:'eunice',name:'Eunice',col:'#a58ce0',dance:'dab',look:{skin:'#e8b896',hair:{style:'curly',col:'#2a1c16'},eye:'#4a2a18',glasses:'#5a5a5a',round:1,fem:1,lips:'#b0505a',top:{type:'oneshoulder',col:'#a58ce0'},pants:'#efe8da',shoe:'#f4f4f4'},
+ {id:'eunice',name:'Eunice',col:'#a58ce0',dance:'dab',look:{skin:'#ecc0a2',hair:{style:'bun',col:'#2a1c16'},eye:'#4a2a18',glasses:'#d8c4d4',fem:1,grin:1,lips:'#b0404a',top:{type:'oneshoulder',col:'#a58ce0'},pants:'#efe8da',shoe:'#f4f4f4'},
   f:{tag:'Arrose tout de peinture',sp:'paint',spn:'Pluie de peinture',scale:0.96,speed:4.6,jump:13.6,pow:0.95,w:44,cd:130},k:{tag:'Toujours dans le tempo',top:1.0,acc:1.05,hand:1.05}},
- {id:'luyt',name:'Luyt',col:'#d4a017',dance:'soiree',look:{skin:'#e6b494',hair:{style:'long',col:'#3a2418',len:30},eye:'#3a2418',fem:1,lips:'#a8404a',sunHead:1,top:{type:'dress',col:'#1c1c22',dots:['#2f7a4a','#c85a8a','#e0c050','#e8e0d0']}},
+ {id:'luyt',name:'Luyt',col:'#d4a017',dance:'soiree',look:{skin:'#efc6a8',hair:{style:'long',col:'#4a2e1e',len:20,hl:'#7a5030'},eye:'#5a4a2a',fem:1,grin:1,lips:'#c0606a',glasses:'#111111',gw:3,big:1,disc:1,top:{type:'dress',col:'#141418',dots:['#2fa060','#8e3a9a','#d8b040','#3a8a5a','#c8a040']}},
   f:{tag:'Toujours partante pour trinquer',sp:'cork',spn:'Bouchon de champagne',scale:0.95,speed:4.4,jump:13.4,pow:1,w:44,cd:125},k:{tag:'Imprévisible',top:0.99,acc:1.02,hand:1.0}},
  {id:'sandro',name:'Sandro',col:'#8a5cf6',dance:'rewind',look:{skin:'#efc4a4',hair:{style:'recede',col:'#6b4a30'},beard:'#6e4c32',beardA:0.6,bl:20,eye:'#5a3a22',top:{type:'jacket',col:'#cdb48a',shirt:'#e9eff8'},pants:'#c4a97c',shoe:'#6b4423'},
   f:{tag:'Coupe au montage',sp:'cut',spn:'Jump cut',scale:1.06,speed:4.0,jump:12.8,pow:1.15,w:52,cd:160},k:{tag:'Pointe de vitesse énorme',top:1.04,acc:0.88,hand:0.94}},
@@ -313,7 +316,7 @@ const CH=[
   f:{tag:'Rapide et acrobatique',sp:'salto',spn:'Salto',scale:1.0,speed:5.1,jump:14.4,pow:0.95,w:46,cd:140},k:{tag:'Démarre comme une fusée',top:0.98,acc:1.22,hand:1.08}},
  {id:'baba',name:'Baba',col:'#1f4fd6',dance:'moonwalk',look:{skin:'#d9a27c',hair:{style:'short',col:'#1a1210'},eye:'#3a2418',beard:'#1a1210',beardA:0.22,bl:19,grin:1,top:{type:'shirt',col:'#f6f6f2',belt:'#111111'},pants:'#d8d8d4',shoe:'#1b1b1b'},
   f:{tag:'Toujours en mouvement',sp:'spin',spn:'Tourbillon',scale:1.02,speed:4.8,jump:13.4,pow:1.05,w:48,cd:150},k:{tag:'Polyvalent',top:1.02,acc:1.0,hand:1.0}},
- {id:'sarah',name:'Sarah',col:'#d62839',dance:'flamenco',look:{skin:'#ecc4a8',hair:{style:'long',col:'#241814',len:44},eye:'#4a2a18',fem:1,lips:'#b03040',glasses:'#b9b9b9',round:1,top:{type:'dress',col:'#d8452e',dots:['#f4e0c0','#2a3a6a','#f0a030','#ffffff']}},
+ {id:'sarah',name:'Sarah',col:'#d62839',dance:'flamenco',look:{skin:'#f0caae',hair:{style:'long',col:'#2a1a14',len:46},eye:'#4a2a18',fem:1,grin:1,lips:'#d0607a',glasses:'#b8903a',gw:2,big:1,top:{type:'dress',col:'#d8452e',dots:['#f4e0c0','#2a3a6a','#f0a030','#ffffff']}},
   f:{tag:'Repousse tout le monde',sp:'fan',spn:"Coup d'éventail",scale:0.96,speed:4.5,jump:13.6,pow:0.95,w:44,cd:130},k:{tag:'Élégante et rapide',top:1.0,acc:1.04,hand:1.02}},
  {id:'melanie',name:'Mélanie',col:'#9aa0a6',dance:'robot',look:{skin:'#f2d0b8',hair:{style:'bun',col:'#d8b26a'},eye:'#6a8aa0',fem:1,lips:'#c06070',top:{type:'jacket',col:'#9aa0a6',shirt:'#d8323a',check:1},pants:'#2f3440',shoe:'#1b1b1b'},
   f:{tag:'Précise au millimètre',sp:'ruler',spn:'Règle boomerang',scale:1.0,speed:4.4,jump:13.4,pow:1,w:46,cd:120},k:{tag:'Trajectoire parfaite',top:1.01,acc:0.98,hand:1.1}},
